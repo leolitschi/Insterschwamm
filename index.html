@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Insterschwamm" />
+  <title>Insterschwamm</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0c0c0e;
+      --card: #121216;
+      --border: #26262b;
+      --text: #f5f5f7;
+      --text-muted: #98989f;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --like: #ff3040;
+      --verified: #3897f0;
+      --grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --sidebar-w: 245px;
+      --mobile-nav-h: 60px;
+      --transition: 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --border: #dbdbdb;
+      --text: #111111;
+      --text-muted: #737373;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    a, button {
+      color: inherit;
+      font-family: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      padding: 8px 12px 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #fff, #9ca3af);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    [data-theme="light"] .brand {
+      background: linear-gradient(90deg, #111, #555);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--grad);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-text-fill-color: #fff;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      text-align: left;
+      transition: background var(--transition), transform 0.12s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    .nav-btn.active {
+      font-weight: 700;
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .nav-btn svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      margin-left: auto;
+      background: var(--like);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    /* Main Content */
+    .main-area {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 80px;
+    }
+
+    .content-container {
+      width: 100%;
+      max-width: 630px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .content-container.wide {
+      max-width: 960px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile Header & Bottom Nav */
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 60;
+      backdrop-filter: blur(12px);
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--mobile-nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      align-items: center;
+      justify-content: space-around;
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .mobile-nav button {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-nav svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    /* Stories */
+    .stories-bar {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 14px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 22px;
+      scrollbar-width: none;
+    }
+
+    .stories-bar::-webkit-scrollbar { display: none; }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 72px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      padding: 3px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease;
+    }
+
+    .story-item:hover .story-ring {
+      transform: scale(1.06);
+    }
+
+    .story-ring.seen {
+      background: var(--border);
+    }
+
+    .story-ring.add-ring {
+      background: var(--border);
+      position: relative;
+    }
+
+    .story-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--card);
+    }
+
+    .story-plus {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--card);
+    }
+
+    .story-name {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      max-width: 70px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Post Card */
+    .post-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+    }
+
+    .post-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .username-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .verified {
+      width: 15px;
+      height: 15px;
+      fill: var(--verified);
+    }
+
+    .post-location {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .post-media {
+      position: relative;
+      width: 100%;
+      background: #050505;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .post-media img {
+      width: 100%;
+      max-height: 620px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .heart-overlay {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      fill: #fff;
+      filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.45));
+      opacity: 0;
+      transform: scale(0.3);
+      pointer-events: none;
+    }
+
+    .heart-overlay.pop {
+      animation: heartPop 0.75s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+    }
+
+    @keyframes heartPop {
+      0% { opacity: 0; transform: scale(0.3); }
+      20% { opacity: 1; transform: scale(1.15); }
+      45% { opacity: 1; transform: scale(0.95); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.3); }
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+    }
+
+    .actions-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .action-btn svg {
+      width: 25px;
+      height: 25px;
+      transition: transform 0.15s ease;
+    }
+
+    .action-btn.liked svg {
+      fill: var(--like);
+      stroke: var(--like);
+      animation: likeBounce 0.3s ease;
+    }
+
+    .action-btn.saved svg {
+      fill: var(--text);
+    }
+
+    @keyframes likeBounce {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    .post-body {
+      padding: 0 14px 14px;
+      font-size: 0.91rem;
+      line-height: 1.45;
+    }
+
+    .likes-count {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .caption {
+      margin-bottom: 6px;
+    }
+
+    .hashtag {
+      color: #60a5fa;
+      cursor: pointer;
+    }
+
+    .hashtag:hover {
+      text-decoration: underline;
+    }
+
+    .comments-preview {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .comment-line {
+      margin-bottom: 3px;
+      font-size: 0.88rem;
+    }
+
+    .post-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .comment-form {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .comment-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .comment-form button {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Explore Grid */
+    .search-bar {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 99px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .explore-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .grid-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #111;
+    }
+
+    .grid-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .grid-tile:hover img {
+      transform: scale(1.06);
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .grid-tile:hover .grid-overlay {
+      opacity: 1;
+    }
+
+    /* Profile */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      margin-bottom: 28px;
+      padding: 8px 4px;
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .profile-info h2 {
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .profile-bio {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .profile-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 36px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .profile-tab {
+      padding: 12px 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-top: 2px solid transparent;
+      margin-top: -1px;
+    }
+
+    .profile-tab.active {
+      color: var(--text);
+      border-top-color: var(--text);
+    }
+
+    /* Direct Messages */
+    .dm-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      height: 75vh;
+      overflow: hidden;
+    }
+
+    .dm-list {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .dm-list-header {
+      padding: 16px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dm-thread {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .dm-thread:hover, .dm-thread.active {
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    .dm-chat {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .dm-chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
+    .dm-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 72%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.38;
+    }
+
+    .msg-bubble.in {
+      align-self: flex-start;
+      background: rgba(128, 128, 128, 0.2);
+    }
+
+    .msg-bubble.out {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .dm-input {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dm-input input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .dm-input button {
+      background: var(--accent);
+      color: #fff;
+      padding: 0 18px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-body label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .modal-body input[type="text"],
+    .modal-body input[type="url"],
+    .modal-body textarea,
+    .modal-body select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Story Viewer */
+    .story-viewer {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 82vh;
+      max-height: 760px;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .story-progress {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 99px;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      transition: width 0.08s linear;
+    }
+
+    .story-top {
+      position: absolute;
+      top: 22px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 3;
+      color: #fff;
+    }
+
+    .story-viewer img.story-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-reactions {
+      position: absolute;
+      bottom: 18px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      z-index: 3;
+    }
+
+    .story-reactions button {
+      font-size: 1.6rem;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(6px);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #222;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      border: 1px solid #333;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .mobile-header, .mobile-nav { display: flex; }
+      .main-area {
+        margin-left: 0;
+        padding: 68px 10px 78px;
+      }
+      .dm-layout {
+        grid-template-columns: 1fr;
+        height: 76vh;
+      }
+      .dm-list { display: none; }
+      .profile-header {
+        gap: 18px;
+      }
+      .profile-avatar {
+        width: 86px;
+        height: 86px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🧽</span>
+        Insterschwamm
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          Startseite
+        </button>
+        <button class="nav-btn" data-view="explore" onclick="switchView('explore')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          Entdecken
+        </button>
+        <button class="nav-btn" data-view="dms" onclick="switchView('dms')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Nachrichten
+          <span class="badge">2</span>
+        </button>
+        <button class="nav-btn" onclick="openCreateModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+          Erstellen
+        </button>
+        <button class="nav-btn" data-view="profile" onclick="switchView('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          Profil
+        </button>
+      </nav>
+      <button class="nav-btn" onclick="toggleTheme()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        Design wechseln
+      </button>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <div class="brand" style="padding:0; font-size:1.25rem;">
+        <span class="brand-icon" style="width:26px;height:26px;font-size:0.85rem;">🧽</span>
+        Insterschwamm
+      </div>
+      <div style="display:flex; gap:14px; align-items:center;">
+        <button onclick="toggleTheme()" aria-label="Theme">🌓</button>
+        <button onclick="switchView('dms')" aria-label="DMs">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Area -->
+    <main class="main-area">
+      <div id="content" class="content-container"></div>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav">
+      <button onclick="switchView('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      </button>
+      <button onclick="switchView('explore')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      </button>
+      <button onclick="openCreateModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+      </button>
+      <button onclick="switchView('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Create Post Modal -->
+  <div class="modal-backdrop" id="createModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>Neuen Beitrag erstellen</span>
+        <button onclick="closeModal('createModal')">✕</button>
+      </div>
+      <form class="modal-body" id="createPostForm">
+        <label>Bild hochladen (vom Gerät)</label>
+        <input type="file" id="postFile" accept="image/*" />
+        <label>Oder Bild-URL einfügen</label>
+        <input type="url" id="postUrl" placeholder="https://..." />
+        <label>Kategorie</label>
+        <select id="postCategory">
+          <option value="Lifestyle">Lifestyle</option>
+          <option value="Reisen">Reisen</option>
+          <option value="Style">Style</option>
+          <option value="Tech">Tech</option>
+          <option value="Sport">Sport</option>
+        </select>
+        <label>Ort (optional)</label>
+        <input type="text" id="postLocation" placeholder="z.B. München, Deutschland" />
+        <label>Beschreibung & #Hashtags</label>
+        <textarea id="postCaption" rows="3" placeholder="Was geht ab? #insterschwamm #vibes" required></textarea>
+        <button type="submit" class="btn-primary">Veröffentlichen</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Story Viewer Modal -->
+  <div class="modal-backdrop" id="storyModal" onclick="if(event.target===this) closeStory()">
+    <div class="story-viewer" id="storyViewer">
+      <div class="story-progress"><div class="story-progress-fill" id="storyProgressFill"></div></div>
+      <div class="story-top">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img id="storyAvatar" class="avatar" style="width:34px;height:34px;border:1px solid #fff;" src="" />
+          <strong id="storyUser"></strong>
+        </div>
+        <button onclick="closeStory()" style="font-size:1.3rem;color:#fff;">✕</button>
+      </div>
+      <img id="storyImg" class="story-img" src="" />
+      <div class="story-reactions">
+        <button onclick="reactStory('🔥')">🔥</button>
+        <button onclick="reactStory('❤️')">❤️</button>
+        <button onclick="reactStory('😂')">😂</button>
+        <button onclick="reactStory('🧽')">🧽</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'insterschwamm_state_v2';
+
+    const defaultState = {
+      theme: 'dark',
+      currentUser: {
+        username: 'leo.dev',
+        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80',
+        bio: 'Founder of Insterschwamm 🧽 | Coding, Style & Drops',
+        verified: true
+      },
+      stories: [
+        { id: 's1', username: 'schwamm_hq', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=200&q=80', image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&q=80', seen: false },
+        { id: 's2', username: 'street.vibes', avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80', image: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?w=800&q=80', seen: false },
+        { id: 's3', username: 'alpen.shots', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80', image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80', seen: false },
+        { id: 's4', username: 'setup.daily', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80', image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800&q=80', seen: true }
+      ],
+      posts: [
+        {
+          id: 'p1',
+          username: 'schwamm_hq',
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=200&q=80',
+          location: 'München, Deutschland',
+          category: 'Tech',
+          image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1000&q=80',
+          caption: 'Willkommen bei Insterschwamm! 🚀 Doppelklick aufs Bild für ein Like. #insterschwamm #tech #launch',
+          likes: 1284,
+          liked: false,
+          saved: false,
+          time: 'VOR 2 STD.',
+          comments: [
+            { user: 'street.vibes', text: 'Sieht extrem clean aus 🔥' },
+            { user: 'leo.dev', text: 'Endlich live!' }
+          ]
+        },
+        {
+          id: 'p2',
+          username: 'street.vibes',
+          verified: false,
+          avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80',
+          location: 'Berlin Mitte',
+          category: 'Style',
+          image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=1000&q=80',
+          caption: 'Frische Fits für die Woche. Was ist euer Favorit? #style #streetwear #drip',
+          likes: 642,
+          liked: false,
+          saved: false,
+          time: 'VOR 5 STD.',
+          comments: [
+            { user: 'alpen.shots', text: 'Die Farben passen mega!' }
+          ]
+        },
+        {
+          id: 'p3',
+          username: 'alpen.shots',
+          verified: true,
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80',
+          location: 'Ammersee, Bayern',
+          category: 'Reisen',
+          image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&q=80',
+          caption: 'Sonnenuntergang direkt am Wasser. Ruhe pur. #reisen #bayern #natur',
+          likes: 2150,
+          liked: true,
+          saved: true,
+          time: 'VOR 1 TAG',
+          comments: []
+        }
+      ],
+      dms: [
+        {
+          id: 'd1',
+          user: 'schwamm_hq',
+          avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=200&q=80',
+          messages: [
+            { from: 'in', text: 'Hey! Willkommen bei Insterschwamm 🧽' },
+            { from: 'in', text: 'Du kannst jetzt Fotos hochladen, kommentieren und alles speichern.' }
+          ]
+        },
+        {
+          id: 'd2',
+          user: 'street.vibes',
+          avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&q=80',
+          messages: [
+            { from: 'in', text: 'Starkes Profil! Lass mal collabben 🔥' }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentView = 'home';
+    let exploreFilter = 'Alle';
+    let exploreQuery = '';
+    let profileTab = 'posts';
+    let activeDmId = 'd1';
+    let storyTimer = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Speicher voll – Bild ggf. kleiner wählen');
+      }
+    }
+
+    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      saveState();
+      showToast(state.theme === 'dark' ? 'Dark Mode aktiviert' : 'Light Mode aktiviert');
+    }
+
+    function formatCaption(text) {
+      return text.replace(/(#[\wÄÖÜäöüß]+)/g, '<span class="hashtag" onclick="filterByTag('$1')">$1</span>');
+    }
+
+    function filterByTag(tag) {
+      exploreQuery = tag;
+      exploreFilter = 'Alle';
+      switchView('explore');
+    }
+
+    function verifiedIcon() {
+      return `<svg class="verified" viewBox="0 0 24 24"><path d="M12 2l2.4 2.1 3.2-.3.9 3 2.8 1.6-1 3.1 1 3.1-2.8 1.6-.9 3-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3-2.8-1.6 1-3.1-1-3.1 2.8-1.6.9-3 3.2.3L12 2zm-1.1 13.6l5.2-5.2-1.4-1.4-3.8 3.8-1.7-1.7-1.4 1.4 3.1 3.1z"/></svg>`;
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.nav-btn[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      const container = document.getElementById('content');
+      container.classList.toggle('wide', view === 'explore' || view === 'dms' || view === 'profile');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function render() {
+      const container = document.getElementById('content');
+      if (currentView === 'home') renderHome(container);
+      else if (currentView === 'explore') renderExplore(container);
+      else if (currentView === 'dms') renderDMs(container);
+      else if (currentView === 'profile') renderProfile(container);
+    }
+
+    function renderHome(container) {
+      const storiesHtml = `
+        <div class="stories-bar">
+          <div class="story-item" onclick="openCreateModal()">
+            <div class="story-ring add-ring">
+              <img src="${state.currentUser.avatar}" alt="Du" />
+              <span class="story-plus">+</span>
+            </div>
+            <span class="story-name">Deine Story</span>
+          </div>
+          ${state.stories.map(s => `
+            <div class="story-item" onclick="openStory('${s.id}')">
+              <div class="story-ring ${s.seen ? 'seen' : ''}">
+                <img src="${s.avatar}" alt="${s.username}" />
+              </div>
+              <span class="story-name">${s.username}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      const postsHtml = state.posts.map(p => `
+        <article class="post-card" id="post-${p.id}">
+          <div class="post-header">
+            <div class="post-user">
+              <img class="avatar" src="${p.avatar}" alt="${p.username}" />
+              <div>
+                <div class="username-row">${p.username} ${p.verified ? verifiedIcon() : ''}</div>
+                ${p.location ? `<div class="post-location">${p.location}</div>` : ''}
+              </div>
+            </div>
+            <button onclick="showToast('Link kopiert!')" aria-label="Optionen">•••</button>
+          </div>
+          <div class="post-media" ondblclick="doubleLike('${p.id}')">
+            <img src="${p.image}" alt="Post" loading="lazy" />
+            <svg class="heart-overlay" id="heart-${p.id}" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <div class="post-actions">
+            <div class="actions-left">
+              <button class="action-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike('${p.id}')" aria-label="Like">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button class="action-btn" onclick="document.getElementById('comment-input-${p.id}').focus()" aria-label="Kommentar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </button>
+              <button class="action-btn" onclick="showToast('Beitrag geteilt!')" aria-label="Teilen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+            <button class="action-btn ${p.saved ? 'saved' : ''}" onclick="toggleSave('${p.id}')" aria-label="Speichern">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+          </div>
+          <div class="post-body">
+            <span class="likes-count">${p.likes.toLocaleString('de-DE')} „Gefällt mir“-Angaben</span>
+            <div class="caption"><strong>${p.username}</strong> ${formatCaption(p.caption)}</div>
+            ${p.comments.map(c => `<div class="comment-line"><strong>${c.user}</strong> ${c.text}</div>`).join('')}
+            <div class="post-time">${p.time}</div>
+          </div>
+          <form class="comment-form" onsubmit="addComment(event, '${p.id}')">
+            <input id="comment-input-${p.id}" type="text" placeholder="Kommentieren..." required />
+            <button type="submit">Posten</button>
+          </form>
+        </article>
+      `).join('');
+
+      container.innerHTML = storiesHtml + postsHtml;
+    }
+
+    function renderExplore(container) {
+      const cats = ['Alle', 'Tech', 'Style', 'Reisen', 'Lifestyle', 'Sport'];
+      const filtered = state.posts.filter(p => {
+        const matchCat = exploreFilter === 'Alle' || p.category === exploreFilter;
+        const q = exploreQuery.trim().toLowerCase();
+        const matchQ = !q || p.caption.toLowerCase().includes(q) || p.username.toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      container.innerHTML = `
+        <input class="search-bar" type="text" placeholder="Suchen nach Nutzern, Orten oder #Hashtags..." value="${exploreQuery}" oninput="exploreQuery=this.value; renderExplore(document.getElementById('content'))" />
+        <div class="filter-chips">
+          ${cats.map(c => `<button class="chip ${exploreFilter === c ? 'active' : ''}" onclick="exploreFilter='${c}'; renderExplore(document.getElementById('content'))">${c}</button>`).join('')}
+        </div>
+        <div class="explore-grid">
+          ${filtered.map(p => `
+            <div class="grid-tile" onclick="switchView('home'); setTimeout(() => document.getElementById('post-${p.id}')?.scrollIntoView({behavior:'smooth'}), 100)">
+              <img src="${p.image}" alt="" />
+              <div class="grid-overlay">
+                <span>❤️ ${p.likes}</span>
+                <span>💬 ${p.comments.length}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDMs(container) {
+      const active = state.dms.find(d => d.id === activeDmId) || state.dms[0];
+      container.innerHTML = `
+        <div class="dm-layout">
+          <div class="dm-list">
+            <div class="dm-list-header">${state.currentUser.username}</div>
+            ${state.dms.map(d => `
+              <div class="dm-thread ${d.id === active.id ? 'active' : ''}" onclick="activeDmId='${d.id}'; render()">
+                <img class="avatar" src="${d.avatar}" alt="${d.user}" />
+                <div>
+                  <div style="font-weight:600;font-size:0.9rem;">${d.user}</div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">${d.messages[d.messages.length-1]?.text || ''}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="dm-chat">
+            <div class="dm-chat-header">
+              <img class="avatar" style="width:32px;height:32px;" src="${active.avatar}" alt="" />
+              <span>${active.user}</span>
+            </div>
+            <div class="dm-messages" id="dmMessages">
+              ${active.messages.map(m => `<div class="msg-bubble ${m.from}">${m.text}</div>`).join('')}
+            </div>
+            <form class="dm-input" onsubmit="sendDm(event, '${active.id}')">
+              <input id="dmText" type="text" placeholder="Nachricht schreiben..." required />
+              <button type="submit">Senden</button>
+            </form>
+          </div>
+        </div>
+      `;
+      const box = document.getElementById('dmMessages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function renderProfile(container) {
+      const myPosts = state.posts.filter(p => p.username === state.currentUser.username);
+      const savedPosts = state.posts.filter(p => p.saved);
+      const list = profileTab === 'posts' ? (myPosts.length ? myPosts : state.posts) : savedPosts;
+
+      container.innerHTML = `
+        <div class="profile-header">
+          <img class="profile-avatar" src="${state.currentUser.avatar}" alt="Avatar" />
+          <div class="profile-info">
+            <h2>${state.currentUser.username} ${state.currentUser.verified ? verifiedIcon() : ''}</h2>
+            <div class="profile-stats">
+              <span><strong>${state.posts.length}</strong> Beiträge</span>
+              <span><strong>1.420</strong> Follower</span>
+              <span><strong>184</strong> Gefolgt</span>
+            </div>
+            <div class="profile-bio">${state.currentUser.bio}</div>
+          </div>
+        </div>
+        <div class="profile-tabs">
+          <button class="profile-tab ${profileTab === 'posts' ? 'active' : ''}" onclick="profileTab='posts'; render()">Beiträge</button>
+          <button class="profile-tab ${profileTab === 'saved' ? 'active' : ''}" onclick="profileTab='saved'; render()">Gespeichert (${savedPosts.length})</button>
+        </div>
+        <div class="explore-grid">
+          ${list.length ? list.map(p => `
+            <div class="grid-tile" onclick="switchView('home'); setTimeout(() => document.getElementById('post-${p.id}')?.scrollIntoView({behavior:'smooth'}), 100)">
+              <img src="${p.image}" alt="" />
+              <div class="grid-overlay"><span>❤️ ${p.likes}</span></div>
+            </div>
+          `).join('') : '<p style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:32px;">Noch keine gespeicherten Beiträge.</p>'}
+        </div>
+      `;
+    }
+
+    function toggleLike(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      saveState();
+      render();
+    }
+
+    function doubleLike(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      if (!p.liked) {
+        p.liked = true;
+        p.likes += 1;
+        saveState();
+      }
+      render();
+      setTimeout(() => {
+        const heart = document.getElementById(`heart-${id}`);
+        if (heart) {
+          heart.classList.remove('pop');
+          void heart.offsetWidth;
+          heart.classList.add('pop');
+        }
+      }, 20);
+    }
+
+    function toggleSave(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.saved = !p.saved;
+      saveState();
+      showToast(p.saved ? 'Beitrag gespeichert' : 'Aus Gespeichert entfernt');
+      render();
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-input-${id}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const p = state.posts.find(x => x.id === id);
+      p.comments.push({ user: state.currentUser.username, text });
+      saveState();
+      render();
+    }
+
+    function sendDm(e, id) {
+      e.preventDefault();
+      const input = document.getElementById('dmText');
+      const text = input.value.trim();
+      if (!text) return;
+      const d = state.dms.find(x => x.id === id);
+      d.messages.push({ from: 'out', text });
+      saveState();
+      render();
+    }
+
+    function openCreateModal() {
+      document.getElementById('createModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.getElementById('createPostForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('postFile');
+      const url = document.getElementById('postUrl').value.trim();
+      const category = document.getElementById('postCategory').value;
+      const location = document.getElementById('postLocation').value.trim();
+      const caption = document.getElementById('postCaption').value.trim();
+
+      const publish = (imgSrc) => {
+        state.posts.unshift({
+          id: 'p' + Date.now(),
+          username: state.currentUser.username,
+          verified: state.currentUser.verified,
+          avatar: state.currentUser.avatar,
+          location,
+          category,
+          image: imgSrc,
+          caption,
+          likes: 1,
+          liked: true,
+          saved: false,
+          time: 'GERADE EBEN',
+          comments: []
+        });
+        saveState();
+        closeModal('createModal');
+        this.reset();
+        switchView('home');
+        showToast('Beitrag veröffentlicht! 🚀');
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = ev => publish(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (url) {
+        publish(url);
+      } else {
+        publish('https://images.unsplash.com/photo-1557683316-973673baf926?w=1000&q=80');
+      }
+    });
+
+    function openStory(id) {
+      const s = state.stories.find(x => x.id === id);
+      if (!s) return;
+      s.seen = true;
+      saveState();
+      document.getElementById('storyAvatar').src = s.avatar;
+      document.getElementById('storyUser').textContent = s.username;
+      document.getElementById('storyImg').src = s.image;
+      document.getElementById('storyModal').classList.add('open');
+
+      const fill = document.getElementById('storyProgressFill');
+      let progress = 0;
+      clearInterval(storyTimer);
+      storyTimer = setInterval(() => {
+        progress += 2;
+        fill.style.width = progress + '%';
+        if (progress >= 100) closeStory();
+      }, 100);
+      render();
+    }
+
+    function closeStory() {
+      clearInterval(storyTimer);
+      document.getElementById('storyModal').classList.remove('open');
+      document.getElementById('storyProgressFill').style.width = '0%';
+    }
+
+    function reactStory(emoji) {
+      showToast(`Du hast mit ${emoji} reagiert`);
+    }
+
+    render();
+  </script>
+</body>
+</html>
